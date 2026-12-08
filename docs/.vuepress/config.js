@@ -137,5 +137,21 @@ export default defineUserConfig({
     }),
   ],
 
-  bundler: viteBundler(),
+  bundler: viteBundler({
+    viteOptions: {
+      // 仓库里的图片资源混用了大写扩展名（IMG_xxxx.JPG/PNG），
+      // 默认 assetsInclude 只认小写，构建时会当成 JS 解析失败。
+      assetsInclude: [
+        '**/*.JPG',
+        '**/*.JPEG',
+        '**/*.PNG',
+        '**/*.GIF',
+        '**/*.SVG',
+        '**/*.WEBP',
+        '**/*.AVIF',
+        '**/*.BMP',
+        '**/*.ICO',
+      ],
+    },
+  }),
 })

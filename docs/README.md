@@ -14,8 +14,6 @@ actions:
 features:
   - title: email
     details: bxgh6.xivkv71ra8@gmail.com
-  - title: QQ
-    details: 3145787907
   - title: Telegram
     details: https://t.me/songsanggggg
   - title: Github
