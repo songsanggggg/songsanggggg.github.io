@@ -7,10 +7,6 @@ actions:
     link: /article/
     type: primary
 
-  - text: Introduction
-    link: /posts/SelfIntroduction
-    type: secondary
-
 features:
   - title: email
     details: bxgh6.xivkv71ra8@gmail.com
