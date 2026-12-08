@@ -135,28 +135,6 @@ The trigger is stateless and costs one packet, so repeating it holds the service
 
 One caveat: if the inbound has a non-empty `users` list, the SOCKS4 USERID has to pass `Verify(user, "")` before `ParseAddr` is reached. That raises the bar but does not change the bug.
 
-## Fix
-
-The call site should check for nil, like the other six `ParseAddr` consumers in the tree do:
-
-```go
-target := socks5.ParseAddr(addr)
-if target == nil {
-    _ = conn.Close()
-    return
-}
-```
-
-It also makes sense to guard `parseSocksAddr` against an empty slice, and to align the two limits so the parser and the address encoder agree. Returning an error from `ParseAddr` would force callers to handle it. Finally, a `defer recover()` in the accept loops would turn a parser panic into one failed connection instead of a dead process.
-
-## Timeline
-
-- 2026-11-25: reported to the maintainers privately
-- 2026-12-03: CVE requested from MITRE CNA-LR
-- 2026-12-08: publication requested on the CVE List
-
-The CVE number will be added here once it is assigned.
-
 ## References
 
 - `transport/socks5/socks5.go` (`ParseAddr`)

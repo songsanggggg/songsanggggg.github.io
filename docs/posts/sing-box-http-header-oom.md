@@ -123,18 +123,6 @@ You should see `Result: oom-kill`, or watch RSS jump from 15 MiB to several hund
 
 The same script works against an `http` inbound with `users` configured. Header parsing finishes before the authenticator gets a chance to return 407.
 
-## Fix
-
-The clean fix is to cap the header area before parsing. Wrap the accepted connection in `io.LimitReader` or a counting reader with a 64 KiB budget and reply `431 Request Header Fields Too Large` when it is exceeded. That limit should be configurable on `http` and `mixed`, and it has to be enforced before `Proxy-Authorization` is checked. It would also help to stop forwarding oversized header lines upstream through `http.Client`. On the dependency side, `sing/protocol/http.HandleConnectionEx` could take the budget from the caller instead of calling unbounded `net/http.readRequest` on a bare reader.
-
-## Timeline
-
-- 2026-11-25: reported to the maintainers privately
-- 2026-12-03: CVE requested from MITRE CNA-LR
-- 2026-12-08: publication requested on the CVE List
-
-The CVE number will be added here once it is assigned.
-
 ## References
 
 - `source/protocol/http/inbound.go`

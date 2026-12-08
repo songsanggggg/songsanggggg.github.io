@@ -120,18 +120,6 @@ With a 256 MiB limit the process usually dies inside a second and the log stops 
 
 frps is a single process. One OOM takes down the control listener, every vhost listener and every tenant tunnel. RSS is not returned immediately, so repeated floods keep the number climbing.
 
-## Fix
-
-Wrap the reader in `io.LimitReader(rd, 8-64 KiB)` before `http.ReadRequest` and return 431 when the limit is hit. Make that a server option next to `tcpmuxHTTPConnectPort` instead of relying on the hardcoded 30 seconds. Bound the `NewSharedConn` replay buffer, or only enable the tee after the request head has been validated. A per-source cap on pending mux connections, plus a shorter deadline for incomplete headers, would also help.
-
-## Timeline
-
-- 2026-11-25: reported to the maintainers privately
-- 2026-12-03: CVE requested from MITRE CNA-LR
-- 2026-12-08: publication requested on the CVE List
-
-The CVE number will be added here once it is assigned.
-
 ## References
 
 - `pkg/util/tcpmux/httpconnect.go`

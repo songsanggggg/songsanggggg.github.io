@@ -9,7 +9,7 @@ tag:
 
 # mihomo: symlink race in external-controller-unix
 
-This one is local. My agent-based audit framework flagged the `unlink`, `bind`, `chmod` sequence in `startUnix` as a path-based race, and I built the exploit to confirm it. If `external-controller-unix` is enabled, any user on the box can talk to the socket. It is created with an empty secret and mode 0666, and it exposes `POST /restart`, which re-runs the process and rebuilds the socket. The rebuild does `unlink`, `bind`, then `chmod(path, 0666)`. Because the chmod works on the path instead of the bound fd, a symlink swapped in between bind and chmod makes root chmod whatever the symlink points at.
+My agent-based audit framework flagged the `unlink`, `bind`, `chmod` sequence in `startUnix` as a path-based race, and I built the exploit to confirm it. If `external-controller-unix` is enabled, any user on the box can talk to the socket. It is created with an empty secret and mode 0666, and it exposes `POST /restart`, which re-runs the process and rebuilds the socket. The rebuild does `unlink`, `bind`, then `chmod(path, 0666)`. Because the chmod works on the path instead of the bound fd, a symlink swapped in between bind and chmod makes root chmod whatever the symlink points at.
 
 The result is a world-writable `/etc/shadow` or `/etc/sudoers.d` file, and root from there.
 
@@ -216,22 +216,6 @@ su root
 ```
 
 `/etc/passwd`, cron jobs, systemd units and SSH keys work the same way. A remote operator who has the TCP controller secret can hit the same code path, so the admin API doubles as a root file primitive.
-
-## Fix
-
-1. Validate the unix controller path with `C.Path.IsSafePath`, or refuse absolute paths outside the config home.
-2. Do not `unlink` an arbitrary path. Check with `lstat` first and only remove a stale socket owned by the process.
-3. Create the parent directory as 0700.
-4. Replace `os.Chmod(addr, 0666)` with `fchmod` on the bound listener fd. Use 0660 or 0600 with a dedicated group.
-5. The unix endpoint should not be unauthenticated in the first place.
-
-## Timeline
-
-- 2026-11-25: reported to the maintainers privately
-- 2026-12-03: CVE requested from MITRE CNA-LR
-- 2026-12-08: publication requested on the CVE List
-
-The CVE number will be added here once it is assigned.
 
 ## References
 
